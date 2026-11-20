@@ -16,7 +16,7 @@ The following table outlines the security maintenance status for the ITB Study P
 The project team and maintainers take security and data accuracy seriously. If you identify a potential security vulnerability within this repository, deployment assets, or automated data ingestion pipelines, please disclose it responsibly.
 
 ### Disclosure Protocol
-- **Email Contact:** Please submit details via email to `izuki99999@gmail.com` with the subject line `[SECURITY] ITB Prodi Directory - Vulnerability Report`.
+- **Email Contact:** Please submit details via email to `https://github.com/lunizura/itb-prodi-directory/security/advisories/new (private vulnerability reporting)` with the subject line `[SECURITY] ITB Prodi Directory - Vulnerability Report`.
 - **Include Details:**
   1. Description of the vulnerability or data corruption vector.
   2. Step-by-step instructions or proof-of-concept scripts to reproduce the issue.

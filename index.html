@@ -1507,6 +1507,7 @@
         <div>Updated: 2026 - Bandung, Indonesia</div>
       </div>
     </div>
+        <p class="text-slate-400" style="margin-top:4px">Situs tidak resmi / unofficial — bukan afiliasi universitas atau SNPMB. Data © institusi masing-masing (diatribusikan); lisensi MIT hanya untuk kode. Verifikasi selalu di portal resmi.</p>
   </footer>
 
   <!-- Scripts -->
@@ -1672,6 +1673,7 @@
     }
 
     function applyLanguage(lang) {
+      if (lang !== 'id' && lang !== 'en') lang = 'id';  // whitelist: invalid ?lang= must not persist
       currentLang = lang;
       localStorage.setItem('itb_lang', lang);
       document.documentElement.lang = lang;
