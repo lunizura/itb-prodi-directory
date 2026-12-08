@@ -2,6 +2,9 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
+  <!-- CSP (audit Batch C M3): GitHub Pages cannot set headers, so policy ships as meta.
+       'unsafe-inline' is required by the inline app script/handlers; connect/object/base are locked to self/none. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Direktori Program Studi ITB | Institut Teknologi Bandung</title>
   <meta name="description" content="Direktori komprehensif program studi Institut Teknologi Bandung (ITB). Informasi daya tampung, jalur TPB, akreditasi internasional (ABET, ASIIN, AACSB, IABEE), dan kampus Ganesa, Jatinangor, Cirebon.">
@@ -1509,6 +1512,27 @@
   <!-- Scripts -->
   <script src="data/itb_prodi.js"></script>
   <script>
+
+    // --- Security helpers (audit Batch C M2): dataset fields are untrusted input.
+    // Every dataset value interpolated into innerHTML goes through escapeHtml();
+    // outbound links through safeUrl() (https-only) and colours through safeColor().
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+    function safeUrl(value, fallback = '#') {
+      try {
+        const url = new URL(String(value ?? ''));
+        return url.protocol === 'https:' ? url.href : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+    function safeColor(value, fallback = '#0284c7') {
+      const color = String(value ?? '').trim();
+      return /^#[0-9a-fA-F]{3,8}$/.test(color) || /^[a-zA-Z]{3,20}$/.test(color) ? color : fallback;
+    }
     // State management and i18n dictionary
     let currentLang = localStorage.getItem('itb_lang') || 'id';
     let currentView = 'grid';
@@ -1861,7 +1885,7 @@
 
       const intlWrap = document.getElementById('modal-intl-badges-wrap');
       intlWrap.innerHTML = (item.akreditasi_internasional || []).map(acc => 
-        `<span class="badge badge-intl">${acc}</span>`
+        `<span class="badge badge-intl">${escapeHtml(acc)}</span>`
       ).join(' ');
 
       document.getElementById('modal-title').textContent = title;
@@ -1894,18 +1918,18 @@
       // Focus tags
       const fokusList = item.fokus[currentLang] || item.fokus.id || [];
       const fokusContainer = document.getElementById('modal-fokus-container');
-      fokusContainer.innerHTML = fokusList.map(f => `<span class="pill-item">${f}</span>`).join('');
+      fokusContainer.innerHTML = fokusList.map(f => `<span class="pill-item">${escapeHtml(f)}</span>`).join('');
 
       // Career list
       const karirList = item.karir[currentLang] || item.karir.id || [];
       const karirContainer = document.getElementById('modal-karir-container');
-      karirContainer.innerHTML = karirList.map(k => `<li class="career-item">${k}</li>`).join('');
+      karirContainer.innerHTML = karirList.map(k => `<li class="career-item">${escapeHtml(k)}</li>`).join('');
 
       // UKT
       document.getElementById('modal-ukt-text').textContent = item.ukt_rentang || 'Mengacu pada SK Rektor ITB tentang Biaya Operasional Pendidikan.';
 
       // Official web link
-      modalLinkOfficial.href = item.website || 'https://admission.itb.ac.id';
+      modalLinkOfficial.href = safeUrl(item.website, 'https://admission.itb.ac.id');
 
       // Show modal
       modalBackdrop.classList.add('open');
@@ -2037,29 +2061,29 @@
         const campusShort = item.lokasi.replace('Kampus ITB ', '');
 
         const intlBadges = (item.akreditasi_internasional || []).map(acc => 
-          `<span class="badge badge-intl">${acc}</span>`
+          `<span class="badge badge-intl">${escapeHtml(acc)}</span>`
         ).join('');
 
         return `
-          <div class="prodi-card" data-prodi-id="${item.id}">
+          <div class="prodi-card" data-prodi-id="${escapeHtml(item.id)}">
             <div>
               <div class="card-top">
                 <div class="card-badges">
-                  <span class="badge badge-jenjang">${item.jenjang}</span>
-                  <span class="badge badge-tpb">${item.tpb_fakultas}</span>
-                  <span class="badge badge-campus">${campusShort}</span>
+                  <span class="badge badge-jenjang">${escapeHtml(item.jenjang)}</span>
+                  <span class="badge badge-tpb">${escapeHtml(item.tpb_fakultas)}</span>
+                  <span class="badge badge-campus">${escapeHtml(campusShort)}</span>
                 </div>
-                <span class="card-code">${item.kode}</span>
+                <span class="card-code">${escapeHtml(item.kode)}</span>
               </div>
 
-              <h3 class="card-title">${title}</h3>
-              <div class="card-title-en">${subTitle}</div>
+              <h3 class="card-title">${escapeHtml(title)}</h3>
+              <div class="card-title-en">${escapeHtml(subTitle)}</div>
 
               <div class="card-faculty">
-                <span>${item.fakultas}</span>
+                <span>${escapeHtml(item.fakultas)}</span>
               </div>
 
-              <p class="card-desc">${desc}</p>
+              <p class="card-desc">${escapeHtml(desc)}</p>
             </div>
 
             <div>
@@ -2070,23 +2094,23 @@
                   <span class="quota-total">${dtTotal} Kursi</span>
                 </div>
                 <div class="quota-bar-track">
-                  <div class="bar-seg-snbp" style="width: ${pSnbp}%" title="SNBP: ${item.dt_snbp}"></div>
-                  <div class="bar-seg-snbt" style="width: ${pSnbt}%" title="SNBT: ${item.dt_snbt}"></div>
-                  <div class="bar-seg-sm" style="width: ${pSm}%" title="SM-ITB: ${item.dt_smitb}"></div>
+                  <div class="bar-seg-snbp" style="width: ${pSnbp}%" title="SNBP: ${escapeHtml(item.dt_snbp)}"></div>
+                  <div class="bar-seg-snbt" style="width: ${pSnbt}%" title="SNBT: ${escapeHtml(item.dt_snbt)}"></div>
+                  <div class="bar-seg-sm" style="width: ${pSm}%" title="SM-ITB: ${escapeHtml(item.dt_smitb)}"></div>
                 </div>
                 <div class="quota-legend">
-                  <span class="legend-item"><span class="legend-dot dot-snbp"></span>SNBP: ${item.dt_snbp}</span>
-                  <span class="legend-item"><span class="legend-dot dot-snbt"></span>SNBT: ${item.dt_snbt}</span>
-                  <span class="legend-item"><span class="legend-dot dot-sm"></span>SM: ${item.dt_smitb}</span>
+                  <span class="legend-item"><span class="legend-dot dot-snbp"></span>SNBP: ${escapeHtml(item.dt_snbp)}</span>
+                  <span class="legend-item"><span class="legend-dot dot-snbt"></span>SNBT: ${escapeHtml(item.dt_snbt)}</span>
+                  <span class="legend-item"><span class="legend-dot dot-sm"></span>SM: ${escapeHtml(item.dt_smitb)}</span>
                 </div>
               </div>
 
               <div class="card-footer">
                 <div class="card-intl-chips">
-                  <span class="badge badge-unggul">${item.akreditasi}</span>
+                  <span class="badge badge-unggul">${escapeHtml(item.akreditasi)}</span>
                   ${intlBadges}
                 </div>
-                <button class="btn-detail" data-id="${item.id}">${t.viewDetail}</button>
+                <button class="btn-detail" data-id="${escapeHtml(item.id)}">${t.viewDetail}</button>
               </div>
             </div>
           </div>
@@ -2103,24 +2127,24 @@
         const campusShort = item.lokasi.replace('Kampus ITB ', '');
 
         return `
-          <tr data-prodi-id="${item.id}">
-            <td style="font-family: var(--font-mono); font-weight: 600;">${item.kode}</td>
+          <tr data-prodi-id="${escapeHtml(item.id)}">
+            <td style="font-family: var(--font-mono); font-weight: 600;">${escapeHtml(item.kode)}</td>
             <td>
-              <div class="table-prodi-name">${title}</div>
-              <div class="table-prodi-sub">${subTitle}</div>
+              <div class="table-prodi-name">${escapeHtml(title)}</div>
+              <div class="table-prodi-sub">${escapeHtml(subTitle)}</div>
             </td>
             <td>
-              <span class="badge badge-tpb">${item.tpb_fakultas}</span>
+              <span class="badge badge-tpb">${escapeHtml(item.tpb_fakultas)}</span>
             </td>
-            <td><span class="badge badge-jenjang">${item.jenjang}</span></td>
-            <td>${campusShort}</td>
+            <td><span class="badge badge-jenjang">${escapeHtml(item.jenjang)}</span></td>
+            <td>${escapeHtml(campusShort)}</td>
             <td>
-              <span class="badge badge-unggul">${item.akreditasi}</span>
-              ${item.akreditasi_internasional && item.akreditasi_internasional.length ? `<div style="margin-top: 4px; font-size: 0.725rem; font-family: var(--font-mono); color: var(--purple-accent);">${intl}</div>` : ''}
+              <span class="badge badge-unggul">${escapeHtml(item.akreditasi)}</span>
+              ${item.akreditasi_internasional && item.akreditasi_internasional.length ? `<div style="margin-top: 4px; font-size: 0.725rem; font-family: var(--font-mono); color: var(--purple-accent);">${escapeHtml(intl)}</div>` : ''}
             </td>
-            <td style="font-family: var(--font-mono); font-weight: 700;">${item.daya_tampung}</td>
+            <td style="font-family: var(--font-mono); font-weight: 700;">${escapeHtml(item.daya_tampung)}</td>
             <td>
-              <button class="btn-detail" data-id="${item.id}">${t.viewDetail}</button>
+              <button class="btn-detail" data-id="${escapeHtml(item.id)}">${t.viewDetail}</button>
             </td>
           </tr>
         `;
