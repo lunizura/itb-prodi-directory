@@ -243,6 +243,19 @@ This repository is part of an open data initiative covering Indonesian universit
 - [UI Prodi Directory](https://github.com/lunizura/ui-prodi-directory) - Study programs, quotas, and accreditation directory for Universitas Indonesia.
 - [ITB Prodi Directory](https://github.com/lunizura/itb-prodi-directory) - Study programs, TPB faculties, and global accreditations for Institut Teknologi Bandung.
 
+## Run it
+
+No build step — it's a static site. Clone the repo and serve the folder over HTTP:
+
+```bash
+git clone https://github.com/lunizura/itb-prodi-directory.git
+cd itb-prodi-directory
+python -m http.server 8000
+# then open http://localhost:8000
+```
+
+The page loads its dataset from `data/itb_prodi.js`, so no install or compilation is needed. To rebuild the dataset, run `python scripts/build_itb_dataset.py`.
+
 ## License
 
 Released under the [MIT License](LICENSE). Educational data compiled from official admission portals of Institut Teknologi Bandung and the Ministry of Primary and Secondary Education (Kemendikbudristek/BPPP).
